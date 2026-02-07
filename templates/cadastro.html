@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/style.css">
+    <script src="../static/javascript/script.js" defer></script>
+    <title>Lab</title>
+</head>
+
+<body>
+
+<main>
+
+ <div class="topnav">
+  <a class="icon"><img src="https://cdn-icons-png.flaticon.com/512/246/246054.png" height="100%"></a>
+  <a class="pesquisador" href="/forum">Relatórios</a>
+  {% if 'supervisor' in session or 'diretor' in session %}
+  <a class="supervisor" href="/acessos">Acessos</a>
+  {% endif %}
+  {% if 'diretor' in session %}
+  <a class="active diretor" href="/cadastro">Cadastro</a>
+  {% endif %}
+  <a style="float:right" href="/logout">Sair</a>
+</div>
+
+<div class="homeCad">
+    <div class="column" style="display:flex; flex-direction:column; align-items:center; justify-content:space-around; width:100%; height:100%; gap: 5%;">
+        <div class="loginCad" style="height:50%">
+        <div class="input">
+            <form action="/cadastrar" method="post">
+            <h2>CADASTRO</h2>
+
+            <label for="funcao" style="padding: 7px">Permissão</label>
+                <select name="funcao" id="funcao">
+                    <option value="supervisor">Supervisor</option>
+                    <option value="pesquisador">Pesquisador</option>
+                </select>
+
+            <label for="login" style="padding: 15px 0px 7px">Identificador</label>
+            <input type="text" name="identificador" id="login" placeholder="Novo Identificador Unico" required>
+
+            <label for="senha" style="padding: 15px 0px 7px">Senha</label>
+            <input type="password" name="senha" id="senha" placeholder="Nova Senha" required>
+        </div>
+            <div class="botao">
+                <input type="submit" value="Cadastrar">
+            </form>
+            
+            </div> {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% endwith %}
+    
+        </div>
+        <div class="loginCad" style="height:50%; justify-content:start; overflow-y:scroll;">
+
+            <table style="margin:8px">
+
+                <tr style="position:sticky; top:0; background-color: white;">
+                    <th>ID</th>
+                    <th>Login</th>
+                    <th>Senha</th>
+                    <th>Permissão</th>
+                    <th>Ações</th>
+                </tr>
+
+                {% for equipe in registros %}
+                <tr style="overflow-y:scroll">
+                    <td>{{ equipe.id }}</td>
+
+                    <td>
+                        <form action="/atualizar/{{ equipe.id }}" method="post">
+                            <input type="text" name="identificador" value="{{ equipe.login }}" required>
+                    </td>
+
+                    <td>
+                        <input type="text" name="senha" value="{{ '' }}">
+                    </td> 
+
+                    <td>
+                        <select name="funcao">
+                            <option value="supervisor" {% if equipe.perm=='supervisor' %}selected{% endif %}>Supervisor</option>
+                            <option value="pesquisador" {% if equipe.perm=='pesquisador' %}selected{% endif %}>Pesquisador</option>
+                            <option value="diretor" {% if equipe.perm=='diretor' %}selected{% endif %}>Diretor</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <button type="submit">Atualizar</button>
+                        </form>
+
+                        <form action="/deletar/{{ equipe.id }}" method="post" style="display:inline;">
+                            <button type="submit"
+                                onclick="return confirm('Tem certeza que deseja excluir este usuário?')">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+</main>
+
+</body>
+
+</html>
