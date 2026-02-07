@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/style.css">
+    <script src="../static/javascript/script.js" defer></script>
+    <title>Lab</title>
+</head>
+<body>
+
+<main>
+
+ <div class="topnav">
+  <a class="icon"><img src="https://cdn-icons-png.flaticon.com/512/246/246054.png" height="100%"></a>
+  <a class="pesquisador" href="/forum">Relatórios</a>
+  {% if 'supervisor' in session or 'diretor' in session %}
+  <a class="active supervisor" href="/acessos">Acessos</a>
+  {% endif %}
+  {% if 'diretor' in session %}
+  <a class="diretor" href="/cadastro">Cadastro</a>
+  {% endif %}
+  <a style="float:right" href="/logout">Sair</a>
+</div>
+
+<br>
+
+<div class="home">
+    <div class="acesso">
+        <div class="topo" style="display: flex; justify-content: space-between;">
+        </div>
+
+        <div class="meio" style="overflow-y:scroll;">
+            <h2>Histórico de Acessos</h2>
+
+            <input type="text" id="search-box" onkeyup="searchTable()" placeholder="Pesquisar por login..." style="margin-bottom: 3%;">
+            <table id="access-table">
+                <thead>
+                <tr style="position:sticky; top:0; background-color: white;">
+                    <th>Login</th>
+                    <th>Tipo</th>
+                    <th>Data e Hora</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {% for reg in historico %}
+                    <tr>
+                    <td>{{ reg['login'] }}</td>
+                    <td>{{ reg['tipo'] }}</td>
+                    <td>{{ reg['data_hora'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</main>
+
+</body>
+</html>

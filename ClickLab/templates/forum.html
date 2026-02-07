@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/css/style.css">
+    <script src="../static/javascript/script.js" defer></script>
+    <title>Lab</title>
+</head>
+
+<body>
+
+<main>
+
+    <div class="topnav">
+        <a class="icon"><img src="https://cdn-icons-png.flaticon.com/512/246/246054.png" height="100%"></a>
+        <a class="active pesquisador" href="/forum">Relatórios</a>
+
+        {% if 'supervisor' in session or 'diretor' in session %}
+        <a class="supervisor" href="/acessos">Acessos</a>
+        {% endif %}
+
+        {% if 'diretor' in session %}
+        <a class="diretor" href="/cadastro">Cadastro</a>
+        {% endif %}
+
+        <a style="float:right" href="/logout">Sair</a>
+    </div> 
+
+    <br>
+
+  <div class="home">
+    <div class="acesso">
+
+      <div class="topo" style="display:flex; justify-content:space-between;"></div>
+
+      <div class="meio">
+        <h2>Relatórios</h2>
+        <button id="abrir-modal">Adicionar Relatório</button>
+
+        <div id="fade" class="hide"></div>
+        <div id="modal" class="hide">
+          <div class="modal-header">
+            <form action="/adicionar" method="post">
+              <h2>Adicionar Relatório</h2>
+          </div>
+
+          <div class="modal-body">
+            <label for="titulo" style="display:flex; justify-content:center;">Título</label>
+            <input type="text" name="titulo" id="titulo" placeholder="Digite o Título" style="height:20px; font-family:inherit; font-size:14px;" required>
+
+            <label for="relatorio" style="margin-top:5%; display:flex; justify-content:center;">Relatório</label>
+            <textarea name="relatorio" id="relatorio" placeholder="Digite o Relatório" style="width:95%; height:150px; box-sizing:border-box; resize:none; display:block; margin:0 auto; font-family:inherit; font-size:14px; padding:8px;" required></textarea>
+          </div>
+
+          <div class="botao" style="margin-top:2%;">
+            <input type="submit" value="Adicionar" style="margin-right: 10%;">
+            <button id="fechar-modal">Fechar</button>
+            </form>
+          </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+
+    <div class="forum" style="display: flex; flex-direction: column; align-items: center; margin-top: 5%; max-height: 80%;">
+        <h2>Entradas do Fórum</h2>
+    <div class="fim" style="overflow-y:scroll; max-height: 80%;">
+
+
+            <input type="text" id="search-box" onkeyup="searchTable()" placeholder="Pesquisar por autor..." style="margin-bottom: 3%; ">
+            <table id="access-table">
+
+                <thead>
+                    <tr style="position:sticky; top:0; background-color: white;">
+                        <th>Autor</th>
+                        <th>Título</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rel in relatorios %}
+                    <tr style="overflow-y:scroll">
+                        <td>{{ rel.login }}</td>
+                        <td>{{ rel.titulo }}</td>
+                        <td>
+                            <button class="ver-btn" 
+                                    data-titulo="{{ rel.titulo }}" 
+                                    data-relatorio="{{ rel.relatorio }}">
+                                Ver
+                            </button>
+
+                            {% if rel.login == login or 'diretor' in session %}
+                            <button class="editar-btn" 
+                                    data-id="{{ rel.id }}" 
+                                    data-titulo="{{ rel.titulo }}" 
+                                    data-relatorio="{{ rel.relatorio }}">
+                                Editar
+                            </button>
+
+                            <form action="/deletarRel/{{ rel.id }}" method="post" style="display:inline;">
+                                <button type="submit" onclick="return confirm('Tem certeza que deseja excluir este relatório?')">
+                                    Excluir
+                                </button>
+                            </form>
+                            {% else %}
+                            <button disabled style="opacity:0.5; cursor:not-allowed;">Editar</button>
+                            <button disabled style="opacity:0.5; cursor:not-allowed;">Excluir</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div id="fade-ver" class="hide"></div>
+            <div id="modal-ver" class="modal hide">
+                <div class="modal-header">
+                    <h2>Visualizar Relatório</h2>
+                    <div id="fechar-ver"></div>
+                </div>
+                <div class="modal-body" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 15px;">
+
+                <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                    <h3 style="margin: 0; font-weight: bold;">Título:</h3>
+                    <p id="ver-titulo" style="margin: 5px 0; font-size: 16px;"></p>
+                </div>
+
+                <div style="width: 100%; display: flex; flex-direction: column; align-items: center; ">
+                    <h3 style="margin: 0; font-weight: bold;">Relatório:</h3>
+                    <p id="ver-relatorio" style="margin: 5px 0; font-size: 16px; max-width: 100%; max-height: 300px; overflow-y: auto; word-break: break-word; white-space: pre-wrap;  text-align: center;"></p>
+                </div>
+                </div>
+            </div>
+
+            <div id="fade-edit" class="hide"></div>
+            <div id="modal-editar" class="modal hide">
+                <div class="modal-header">
+                    <h2>Editar Relatório</h2>
+                    <div id="fechar-editar"></div>
+                </div>
+                <div class="modal-body">
+                    <form id="form-editar" method="post">
+                        <label for="edit-titulo" style="display:flex; justify-content:center;">Título</label>
+                        <input type="text" name="titulo" id="edit-titulo" placeholder="Digite o Título" style="width: 98.5%; height:20px; font-family:inherit; font-size:14px;">
+
+                        <label for="edit-relatorio" style="margin-top:5%; display:flex; justify-content:center;">Relatório</label>
+                        <textarea name="relatorio" id="edit-relatorio" placeholder="Digite o Relatório" style="width:95%; height:150px; box-sizing:border-box; resize:none; display:block; margin:0 auto; font-family:inherit; font-size:14px; padding:8px;"></textarea>
+                        <div class="botao" style="margin-top:2%;">
+                            <button type="submit">Salvar Alterações</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>
